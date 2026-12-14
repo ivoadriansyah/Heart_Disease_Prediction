@@ -47,8 +47,8 @@ EXPECTED_FEATURE_NAMES = [
 ]
 
 SEX_LABELS: dict[int, str] = {
-    1: "Laki-laki",
-    0: "Perempuan",
+    1: "Laki-laki (1)",
+    0: "Perempuan (0)",
 }
 
 CHEST_PAIN_LABELS: dict[int, str] = {
@@ -64,20 +64,20 @@ FASTING_BS_LABELS: dict[int, str] = {
 }
 
 RESTING_ECG_LABELS: dict[int, str] = {
-    0: "Normal",
-    1: "Kelainan gelombang ST-T",
-    2: "Hipertrofi ventrikel kiri",
+    0: "Normal (0)",
+    1: "Kelainan gelombang ST-T (1)",
+    2: "Hipertrofi ventrikel kiri (2)",
 }
 
 EXERCISE_ANGINA_LABELS: dict[int, str] = {
-    0: "Tidak",
-    1: "Ya",
+    0: "Tidak (0)",
+    1: "Ya (1)",
 }
 
 ST_SLOPE_LABELS: dict[int, str] = {
-    1: "Upsloping (Menanjak)",
-    2: "Flat (Datar)",
-    3: "Downsloping (Menurun)",
+    1: "Upsloping (Menanjak) (1)",
+    2: "Flat (Datar) (2)",
+    3: "Downsloping (Menurun) (3)",
 }
 
 BASE_MODEL_DISPLAY_NAMES: dict[str, str] = {
@@ -811,6 +811,7 @@ def render_results(
     artifact: dict[str, Any],
     user_inputs: dict[str, Any],
     result: dict[str, Any],
+    load_warnings: list[str] | None = None,
 ) -> None:
     """Menampilkan hasil prediksi, gauge chart, ringkasan input, detail model, dan faktor risiko."""
     prob = result["probability"]
@@ -911,6 +912,12 @@ def render_results(
                     f"Penyakit Jantung dan {normal_count} model memprediksi Normal (keputusan akhir diambil dari rata-rata probabilitas Soft Voting)."
                 )
 
+        if load_warnings:
+            st.caption(
+                "Catatan kompatibilitas versi library saat memuat model:\n\n"
+                + "\n".join(f"- {w}" for w in load_warnings[:5])
+            )
+
     with st.expander("Faktor risiko dari input", expanded=False):
         st.warning(
             "**Label Penting:** Peringatan di bawah ini berasal dari **aturan umum kesehatan (rule-based)** "
@@ -976,13 +983,6 @@ def main() -> None:
         )
         st.stop()
 
-    if load_warnings:
-        st.warning(
-            "Catatan kompatibilitas versi library saat memuat model:\n\n"
-            + "\n".join(f"- {w}" for w in load_warnings[:5])
-            + "\n\nJika ingin tanpa peringatan versi, gunakan `scikit-learn==1.6.1` dan `xgboost==3.4.1`."
-        )
-
     submitted, user_inputs = render_input_form()
 
     if submitted:
@@ -1011,6 +1011,7 @@ def main() -> None:
             artifact=artifact,
             user_inputs=st.session_state["last_inputs"],
             result=st.session_state["last_result"],
+            load_warnings=load_warnings,
         )
 
 
