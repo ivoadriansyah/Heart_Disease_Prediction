@@ -8,15 +8,20 @@ import struct
 from typing import Any
 import warnings
 
-import imblearn  # noqa: F401 - wajib diimpor agar pipeline imbalanced-learn pada file joblib dapat dimuat
-import joblib
-import numpy as np
-import pandas as pd
-import plotly.graph_objects as go
-import sklearn
 import streamlit as st
-import xgboost
-import xgboost.core
+
+MISSING_IMPORT_ERROR: str | None = None
+try:
+    import imblearn  # noqa: F401 - wajib diimpor agar pipeline imbalanced-learn pada file joblib dapat dimuat
+    import joblib
+    import numpy as np
+    import pandas as pd
+    import plotly.graph_objects as go
+    import sklearn
+    import xgboost
+    import xgboost.core
+except ModuleNotFoundError as exc:
+    MISSING_IMPORT_ERROR = str(exc)
 
 st.set_page_config(
     page_title="Prediksi Penyakit Jantung",
@@ -942,6 +947,14 @@ def main() -> None:
     )
 
     render_disclaimer("Penting — Baca Sebelum Menggunakan")
+
+    if MISSING_IMPORT_ERROR:
+        st.error(
+            f"Library yang dibutuhkan belum terpasang ({MISSING_IMPORT_ERROR}). "
+            "Pastikan file `requirements.txt` sudah di-commit dan di-push ke GitHub, "
+            "lalu jalankan `pip install -r requirements.txt` (atau klik Reboot app di Streamlit Cloud)."
+        )
+        st.stop()
 
     try:
         artifact, load_warnings = load_model(MODEL_PATH)
